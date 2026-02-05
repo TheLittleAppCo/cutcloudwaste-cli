@@ -1,62 +1,67 @@
-# CutCloudWaste AWS Audit Tool
+# CutCloudWaste CLI
 
-A comprehensive Python tool that audits your AWS account for waste and overspending, generating a detailed PDF report with potential savings.
+Find orphaned and idle AWS resources costing you money.
 
-## Features
+![Python](https://img.shields.io/badge/python-3.9+-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-### Audit Checks
-- **EC2**: Idle instances, stopped with EBS, previous-gen types, oversized
-- **EBS**: Unattached volumes, old snapshots, gp2→gp3 opportunities
-- **Elastic IPs**: Unattached IPs ($3.60/month each!)
-- **RDS**: Idle databases, old snapshots, unnecessary Multi-AZ, previous-gen
-- **Load Balancers**: No healthy targets, no traffic
-- **S3**: Missing lifecycle policies, storage class optimization, incomplete multipart uploads
-- **NAT Gateways**: Low utilization
-- **Lambda**: Over-provisioned memory, unused functions
-- **CloudWatch**: Excessive log retention
+## What It Finds
 
-### Output
-- Professional PDF report with:
-  - Executive summary with total potential savings
-  - Resource-by-resource findings with $ estimates
-  - Prioritized recommendations
+| Service | Waste Types |
+|---------|-------------|
+| **EC2** | Idle instances, stopped instances with EBS, previous-gen types, oversized |
+| **EBS** | Unattached volumes, old snapshots, gp2→gp3 opportunities |
+| **Elastic IPs** | Unattached IPs ($3.60/month each!) |
+| **RDS** | Idle databases, old snapshots, unnecessary Multi-AZ |
+| **Load Balancers** | No healthy targets, no traffic |
+| **S3** | Missing lifecycle policies, incomplete multipart uploads |
+| **NAT Gateways** | Low utilization |
+| **Lambda** | Over-provisioned memory, unused functions |
+| **CloudWatch** | Excessive log retention |
 
 ## Installation
 
 ```bash
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install cutcloudwaste
+```
 
-# Install dependencies
-pip install -r requirements.txt
+Or from source:
+
+```bash
+git clone https://github.com/TheLittleAppCo/cutcloudwaste-cli.git
+cd cutcloudwaste-cli
+pip install -e .
 ```
 
 ## Usage
 
-### Basic Usage
 ```bash
-python -m src.main --access-key YOUR_ACCESS_KEY --secret-key YOUR_SECRET_KEY
+# Basic scan
+cutcloudwaste --access-key YOUR_KEY --secret-key YOUR_SECRET
+
+# Specific regions
+cutcloudwaste --access-key KEY --secret-key SECRET --regions us-east-1,us-west-2
+
+# Output to specific file
+cutcloudwaste --access-key KEY --secret-key SECRET --output my-report.pdf
 ```
 
-### Specify Regions
+Or run directly with Python:
+
 ```bash
-python -m src.main --access-key KEY --secret-key SECRET --regions us-east-1,us-west-2
+python -m src.main --access-key KEY --secret-key SECRET
 ```
 
-### Output to Specific File
-```bash
-python -m src.main --access-key KEY --secret-key SECRET --output my-report.pdf
-```
+## Output
 
-### Full Options
-```bash
-python -m src.main --help
-```
+Generates a professional PDF report with:
+- Executive summary with total potential savings
+- Resource-by-resource findings with $ estimates
+- Prioritized recommendations
 
 ## Required AWS Permissions
 
-The tool requires read-only access to audit resources. Recommended IAM policy:
+Read-only access is sufficient. Attach the `ReadOnlyAccess` managed policy, or use this minimal policy:
 
 ```json
 {
@@ -86,57 +91,19 @@ The tool requires read-only access to audit resources. Recommended IAM policy:
 }
 ```
 
-Or simply attach the `ReadOnlyAccess` managed policy.
-
 ## Security
 
-- Credentials are **never logged** or stored
-- Credentials are used only during execution
-- All temporary files are cleaned up
+- Credentials are **never** logged or stored
+- Used only during execution
 - Report contains resource IDs but no sensitive data
-
-## Project Structure
-
-```
-audit-tool/
-├── requirements.txt
-├── README.md
-├── src/
-│   ├── __init__.py
-│   ├── main.py              # CLI entry point
-│   ├── auditors/            # Service-specific auditors
-│   │   ├── __init__.py
-│   │   ├── base.py          # Base auditor class
-│   │   ├── ec2.py
-│   │   ├── ebs.py
-│   │   ├── elastic_ip.py
-│   │   ├── rds.py
-│   │   ├── s3.py
-│   │   ├── elb.py
-│   │   ├── lambda_.py
-│   │   ├── nat_gateway.py
-│   │   └── cloudwatch.py
-│   ├── report/
-│   │   ├── __init__.py
-│   │   └── pdf_generator.py # PDF report generation
-│   └── utils/
-│       ├── __init__.py
-│       ├── pricing.py       # AWS pricing estimates
-│       └── aws_helpers.py   # AWS utility functions
-└── tests/
-    └── ...
-```
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+PRs welcome! Please open an issue first to discuss major changes.
 
 ## License
 
-MIT License - See LICENSE file for details.
+MIT - See [LICENSE](LICENSE)
 
 ---
 
